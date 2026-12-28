@@ -1,0 +1,8 @@
+{
+  "name": "mission-control",
+  "owner": { "name": "shayafek" },
+  "description": "Mission Control: all your Claude projects on one page.",
+  "plugins": [
+    { "name": "mission-control", "source": "./", "description": "One page with all your projects, their milestones and what waits for you." }
+  ]
+}

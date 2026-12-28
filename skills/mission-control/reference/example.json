@@ -1,0 +1,26 @@
+{
+  "projects/shop": {
+    "name": "Online shop", "order": 1, "url": "https://github.com/example/shop", "source": "threads",
+    "milestones": [
+      { "id": "checkout", "name": "New checkout", "next": "Choose the text of the payment error.", "done": 6, "total": 9, "unit": "steps finished" },
+      { "id": "returns", "name": "Returns without email", "next": "Approve the plan." }
+    ]
+  },
+  "threads/shop-checkout": {
+    "project": "shop", "milestone": "checkout", "title": "Build the new checkout", "url": "", "state": "you",
+    "lastAt": "2026-12-28T09:30:00Z", "outcome": "The checkout works in the test shop with card and Apple Pay.",
+    "needs": "Choose the text of the payment error.", "questions": 0, "later": 0, "deciderly": ""
+  },
+  "threads/shop-returns": {
+    "project": "shop", "milestone": "returns", "title": "Plan returns without email", "url": "", "state": "ok",
+    "lastAt": "2026-12-27T15:00:00Z", "outcome": "The plan has four steps and needs no new tools.",
+    "needs": "", "questions": 0, "later": 0, "deciderly": ""
+  },
+  "feeds/prs-shop": {
+    "items": [
+      { "project": "shop", "milestone": "checkout", "repo": "example/shop", "number": 118, "title": "New checkout page",
+        "url": "https://github.com/example/shop/pull/118", "draft": false, "lastAt": "2026-12-28T09:00:00Z" }
+    ]
+  },
+  "meta/shop": { "at": "2026-12-28T09:31:00Z", "ok": true, "error": "", "refresh": "manual" }
+}

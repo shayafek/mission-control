@@ -1,0 +1,11 @@
+{
+  "name": "mission-control",
+  "displayName": "Mission Control",
+  "version": "1.2.0",
+  "description": "One page with all your projects, their milestones and what waits for you. Claude keeps it up to date from your sessions and pull requests.",
+  "author": { "name": "shayafek", "url": "https://github.com/shayafek" },
+  "homepage": "https://github.com/shayafek/mission-control",
+  "repository": "https://github.com/shayafek/mission-control",
+  "license": "MIT",
+  "keywords": ["projects", "milestones", "overview", "status", "artifact", "productivity"]
+}

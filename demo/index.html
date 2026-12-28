@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mission Control demo</title>
+<meta name="claude:search" content="A demo with sample data of Mission Control: a read-only overview board of all projects, their milestones and their Claude threads. Shows progress bars per milestone, what waits for the owner, quiet work and open pull requests, with links to each thread. A plain white or dark page with blue bars, like a project portfolio dashboard or status board.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Heebo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f101a);--ink:light-dark(#14110f,#f3f2f8);--mute:light-dark(#454a56,#c0c4d2);--edge:light-dark(#747b8c,#7f87a3);--line:light-dark(#d5d8e1,#343a52);--panel:light-dark(#f3f4f8,#181b2b);--acc:light-dark(#1d2bd8,#b3b8ff);--fill:light-dark(#1d2bd8,#6f79ff);--track:light-dark(#dfe2ee,#2c3250);--warn:light-dark(#7a3f00,#ffc670);--warnbg:light-dark(#ffefd2,#3a2a0c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,Heebo,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+html{scroll-padding-top:72px}
+.w{max-width:1560px;margin:auto;padding-inline:max(16px,2.2vw)}
+#top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar1{display:flex;align-items:center;gap:0 22px;min-height:60px}
+#home{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;letter-spacing:-.01em;color:var(--ink);text-decoration:none;white-space:nowrap;min-height:44px}#home:hover{color:var(--acc)}#home svg{display:block;flex:none}
+nav{display:flex;gap:4px;align-self:stretch;margin-inline-end:auto}
+nav a{color:var(--mute);text-decoration:none;font-size:15px;font-weight:600;display:flex;align-items:center;gap:6px;padding:3px 10px 0;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;min-height:44px}
+nav a:hover{color:var(--ink)}nav a[aria-current]{color:var(--ink);border-color:var(--acc)}nav a span{font-weight:400}
+#ver{font-size:13px;color:var(--mute)}
+.hero{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-top:26px}.hero>div{flex:1 1 280px}
+h1{font-size:28px;line-height:1.2;letter-spacing:-.015em;margin:0;overflow-wrap:anywhere}#fresh{margin:4px 0 0;font-size:15px;color:var(--mute)}
+button,input,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--edge);border-radius:9px;min-height:44px;padding:0 14px}
+button{font-weight:600;cursor:pointer;white-space:nowrap}button:hover{border-color:var(--acc);color:var(--acc)}
+#fb[aria-expanded=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.flt{display:flex;flex-wrap:wrap;gap:8px;padding-top:16px}.flt[hidden]{display:none}
+.flt input{flex:1 1 260px}.flt input::placeholder{color:var(--mute);opacity:1}.flt select{flex:0 1 230px;padding:0 38px 0 14px;appearance:none;text-overflow:ellipsis}.sel{position:relative;flex:0 1 230px;display:flex}.sel select{flex:1}.sel::after{content:"";position:absolute;right:16px;top:16px;width:8px;height:8px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}.sel:has([hidden]){display:none}select option{background:var(--bg)}
+a{color:var(--acc);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--fill);outline-offset:2px;border-radius:4px}
+.msg{background:var(--warnbg);color:var(--warn);padding:12px 16px;border-radius:8px;margin:16px 0 0;font-weight:500}
+main{padding-block:0 64px}
+.p{margin-top:26px}
+.ph{display:flex;flex-wrap:wrap;gap:0 18px;align-items:baseline;margin-bottom:8px}
+h2{font-size:20px;line-height:1.3;margin:0}
+.ph p{margin:0;font-size:14px;color:var(--mute)}.ph .go{margin-inline-start:auto}
+.you,.ph p.you{color:var(--warn);font-weight:600}
+.list{border:1px solid var(--line);border-radius:12px;overflow:clip}
+.list>*+*{border-top:1px solid var(--line)}
+.m summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) 112px 250px 14px;gap:2px 28px;align-items:center;padding:11px 18px;min-height:48px;cursor:pointer;list-style:none}
+.m summary::-webkit-details-marker{display:none}.m summary:hover,.m[open]>summary{background:var(--panel)}
+.m summary:focus-visible{outline-offset:-3px}
+.m summary::after{content:"";width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-5px}
+.m[open]>summary::after{transform:rotate(225deg);margin-top:5px}
+.m b{font-weight:600}.nx{color:var(--mute)}.ask{font-size:14px;white-space:nowrap}
+.pg{display:grid;grid-template-columns:88px minmax(0,1fr);gap:0 12px;align-items:center;font-size:14px;color:var(--mute);line-height:1.35}.pg.no{display:block}
+.bar{height:8px;border-radius:4px;background:var(--track);overflow:hidden;display:block}.bar i{display:block;height:100%;background:var(--fill)}
+.th{padding:0 18px 6px;border-top:1px solid var(--line)}
+.r{padding:11px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) 180px;gap:2px 28px;align-items:start}
+.list>.r{padding-inline:18px}.th .r+.r{border-top:1px solid var(--line)}
+.r>:first-child{font-weight:600;overflow-wrap:anywhere;text-decoration:none}.r>a:hover{text-decoration:underline}.r.x>:first-child{grid-column:1/3}
+.r>span{color:var(--mute);font-size:14px;text-align:right;line-height:24px}
+.r>div{overflow-wrap:anywhere}.r p{margin:0}.r p+p{margin-top:2px}
+.m2{font-size:14px;color:var(--mute);margin:10px 0}
+.none{padding:40px 0;color:var(--mute)}.none button{margin-inline-start:12px;color:var(--ink)}
+@media(min-width:1400px){.m summary{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 112px 330px 14px}.pg{grid-template-columns:120px minmax(0,1fr)}}
+@media(max-width:1100px){.m summary{grid-template-columns:minmax(0,1fr) 230px 14px}.m summary::after{grid-area:1/3}.m summary b{grid-area:1/1}.nx{grid-area:2/1}.pg{grid-area:1/2}.ask{grid-area:2/2}.ask:empty,.nx:empty{display:none}.r{grid-template-columns:minmax(0,1fr) 150px}.r>div{grid-area:2/1/3/3}.r.x>:first-child{grid-column:1}}
+@media(max-width:760px){html{scroll-padding-top:116px}.bar1{flex-wrap:wrap;justify-content:space-between;min-height:0}#home{min-height:52px}nav{order:3;width:100%;justify-content:space-between;gap:0}nav a{padding-inline:2px}.hero{padding-top:20px;flex-wrap:nowrap}.hero>div{flex:1}h1{font-size:24px}.sel{flex:1 1 40%}.ph .go{margin-inline-start:0}.p{margin-top:22px}.m summary,.th,.list>.r{padding-inline:14px}.m summary{grid-template-columns:minmax(0,1fr) 14px;gap:4px 16px}.m summary::after{grid-area:1/2}.m summary>span{grid-area:auto/1}.r{grid-template-columns:minmax(0,1fr)}.r>div,.r>span{grid-area:auto;text-align:left}.r.x>:first-child{grid-column:auto}}
+.demo{background:var(--panel);font-size:15px;border-bottom:1px solid var(--line)}.dl{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;padding-block:8px}#fbp{padding-bottom:16px}#fbp label{display:block;font-weight:600;margin:12px 0 4px}#fbp p{margin:12px 0 0}#fbp textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--edge);border-radius:9px;padding:10px 14px;width:100%;max-width:640px;display:block}
+</style></head><body>
+<div class="demo"><div class="w dl"><span><b>Demo.</b> All projects here are invented. In the real page, each title opens its Claude thread.</span><button type="button" id="fbk" aria-expanded="false" aria-controls="fbp">Give feedback</button></div>
+<div class="w" id="fbp" hidden><label for="f1">What was unclear, or what is missing?</label><textarea id="f1" dir="auto" rows="3"></textarea><label for="f2">What would you remove?</label><textarea id="f2" dir="auto" rows="2"></textarea><label for="f3">Would you use it for your own projects?</label><select id="f3"><option value="">Choose</option><option>Yes</option><option>Maybe</option><option>No</option></select><p><button type="button" id="fbc">Copy my feedback</button></p><p id="fbs" role="status">Nothing is sent from this page. Copy your feedback, then paste it in a <a href="https://github.com/shayafek/mission-control/issues/new" target="_blank" rel="noopener">GitHub issue</a> or in a reply to the person who told you about this page.</p></div></div>
+<header id="top"><div class="w"><div class="bar1"><a id="home" href="#projects" aria-label="Mission Control, all projects"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1d2bd8"/><circle cx="16" cy="16" r="8.4" fill="#fff"/><path d="M8.6 18.9C5.3 21.6 3.9 23.7 4.7 24.8c1.3 1.7 7.4-.7 13.6-5.400S28.500 9.300 27.300 7.500c-.8-1.200-3.500-.500-7 1.300" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><g fill="none" stroke="#1d2bd8" stroke-linecap="round"><path stroke-width="2.300" d="M13.100 14v.01M18.700 14v.01"/><path stroke-width="1.700" d="M13.400 17.500c1.300 1.700 3.700 1.700 5 0"/></g></svg><span>Mission Control</span></a>
+<nav aria-label="Views"><a href="#projects" id="n-projects">Projects</a><a href="#waiting" id="n-waiting">For you</a><a href="#quiet" id="n-quiet">Quiet</a><a href="#pulls" id="n-pulls">Pull requests</a></nav><span id="ver"></span></div></div></header>
+<div class="w"><div class="hero"><div><h1 id="title">Mission Control</h1><p id="fresh" role="status">Loading the projects…</p></div><button id="fb" type="button" aria-expanded="false" aria-controls="flt">Filter</button></div>
+<div class="flt" id="flt" hidden><input id="q" type="search" placeholder="Search projects, threads, pull requests" aria-label="Search"><span class="sel"><select id="fp" aria-label="Project"></select></span><span class="sel"><select id="fs" aria-label="Milestone status"><option value="">All milestones</option><option value="you">Waiting for you</option><option value="open">In progress</option><option value="done">Finished</option><option value="pr">With open pull requests</option></select></span><button id="fc" type="button">Clear</button></div></div>
+<div class="w" id="msg"></div><main class="w" id="main"></main>
+<script type="application/json" id="demo">{"projects/shop": {"name": "Online shop", "order": 1, "url": "", "source": "threads", "milestones": [{"id": "checkout", "name": "New checkout", "next": "Choose the text of the payment error.", "done": 6, "total": 9, "unit": "steps finished"}, {"id": "speed", "name": "Faster product pages", "next": "Claude tests the new image sizes.", "done": 2, "total": 5, "unit": "pages finished"}, {"id": "returns", "name": "Returns without email", "next": "Approve the plan.", "done": 0, "total": 0, "unit": ""}, {"id": "tax", "name": "Prices with tax for the EU", "next": "", "done": 4, "total": 4, "unit": "countries finished"}]}, "projects/app": {"name": "Booking app", "order": 2, "url": "", "source": "threads", "milestones": [{"id": "launch", "name": "Launch in the App Store", "next": "Approve the five screenshots.", "done": 7, "total": 10, "unit": "launch steps"}, {"id": "push", "name": "Push notifications", "next": "Claude writes the tests.", "done": 3, "total": 4, "unit": "steps finished"}, {"id": "login", "name": "Sign in with Google", "next": "Review pull request 41.", "done": 0, "total": 0, "unit": ""}, {"id": "crash", "name": "Crashes on old phones", "next": "", "done": 5, "total": 5, "unit": "crashes fixed"}]}, "projects/news": {"name": "Newsletter", "order": 3, "url": "", "source": "threads", "milestones": [{"id": "jan", "name": "January issue", "next": "Choose one of three subject lines.", "done": 2, "total": 4, "unit": "articles ready"}, {"id": "grow", "name": "First 1,000 readers", "next": "Claude compares two sign-up forms.", "done": 640, "total": 1000, "unit": "readers"}, {"id": "archive", "name": "Public archive of old issues", "next": "Decide if old issues are free to read.", "done": 0, "total": 0, "unit": ""}]}, "projects/home": {"name": "Kitchen renovation (personal)", "order": 4, "url": "", "source": "threads", "milestones": [{"id": "quotes", "name": "Compare the quotes", "next": "Read the comparison of three quotes.", "done": 3, "total": 3, "unit": "quotes received"}, {"id": "plan", "name": "Final kitchen plan", "next": "Measure the wall next to the window.", "done": 1, "total": 3, "unit": "drawings approved"}, {"id": "order", "name": "Order the appliances", "next": "Starts after the plan is final.", "done": 0, "total": 0, "unit": ""}]}, "threads/t1": {"project": "shop", "milestone": "checkout", "title": "Build the new checkout", "url": "", "state": "you", "lastAt": 1, "outcome": "The new checkout works in the test shop with card and Apple Pay.", "needs": "", "questions": 2, "later": 0, "deciderly": "https://claude.ai/artifact/WKYyXQojhe3KfgvGRHK8sa"}, "threads/t2": {"project": "shop", "milestone": "checkout", "title": "Test the checkout on phones", "url": "", "state": "done", "lastAt": 30, "outcome": "It works on six phones.", "needs": "", "questions": 0, "later": 0, "deciderly": "https://claude.ai/artifact/WKYyXQojhe3KfgvGRHK8sa"}, "threads/t3": {"project": "shop", "milestone": "speed", "title": "Make product pages load faster", "url": "", "state": "ok", "lastAt": 3, "outcome": "Two of five page types now load in under one second.", "needs": "", "questions": 0, "later": 0, "deciderly": "https://claude.ai/artifact/WKYyXQojhe3KfgvGRHK8sa"}, "threads/t4": {"project": "shop", "milestone": "returns", "title": "Plan returns without email", "url": "", "state": "you", "lastAt": 26, "outcome": "The plan has four steps and needs no new tools.", "needs": "Approve the plan or say what to change.", "questions": 0, "later": 0, "deciderly": "https://claude.ai/artifact/WKYyXQojhe3KfgvGRHK8sa"}, "threads/t5": {"project": "shop", "milestone": "tax", "title": "Show prices with tax for the EU", "url": "", "state": "done", "lastAt": 90, "outcome": "All four countries show the right price.", "needs": "", "questions": 0, "later": 0, "deciderly": "https://claude.ai/artifact/WKYyXQojhe3KfgvGRHK8sa"}, "threads/t6": {"project": "app", "milestone": "launch", "title": "Prepare the App Store launch", "url": "", "state": "you", "lastAt": 5, "outcome": "The description and the privacy form are ready.", "needs": "Approve the five screenshots.", "questions": 0, "later": 0, "deciderly": "https://claude.ai/artifact/WKYyXQojhe3KfgvGRHK8sa"}, "threads/t7": {"project": "app", "milestone": "push", "title": "Add push notifications", "url": "", "state": "ok", "lastAt": 2, "outcome": "A reminder arrives one hour before each booking.", "needs": "", "questions": 0, "later": 0, "deciderly": "https://claude.ai/artifact/WKYyXQojhe3KfgvGRHK8sa"}, "threads/t8": {"project": "app", "milestone": "login", "title": "Add sign in with Google", "url": "", "state": "ok", "lastAt": 28, "outcome": "The code is ready for your review.", "needs": "", "questions": 0, "later": 0, "deciderly": "https://claude.ai/artifact/WKYyXQojhe3KfgvGRHK8sa"}, "threads/t9": {"project": "app", "milestone": "crash", "title": "Fix crashes on old phones", "url": "", "state": "done", "lastAt": 120, "outcome": "No new crash in the last four days.", "needs": "", "questions": 0, "later": 0, "deciderly": "https://claude.ai/artifact/WKYyXQojhe3KfgvGRHK8sa"}, "threads/t10": {"project": "news", "milestone": "jan", "title": "Write the January issue", "url": "", "state": "you", "lastAt": 7, "outcome": "Two articles are ready. Two are in draft.", "needs": "", "questions": 1, "later": 0, "deciderly": "https://claude.ai/artifact/WKYyXQojhe3KfgvGRHK8sa"}, "threads/t11": {"project": "news", "milestone": "grow", "title": "Get the first 1,000 readers", "url": "", "state": "ok", "lastAt": 20, "outcome": "The shorter form gets more sign-ups so far.", "needs": "", "questions": 0, "later": 0, "deciderly": "https://claude.ai/artifact/WKYyXQojhe3KfgvGRHK8sa"}, "threads/t12": {"project": "news", "milestone": "archive", "title": "Publish the old issues", "url": "", "state": "you", "lastAt": 260, "outcome": "The archive page is ready, but not public.", "needs": "Decide if old issues are free to read.", "questions": 0, "later": 0, "deciderly": "https://claude.ai/artifact/WKYyXQojhe3KfgvGRHK8sa"}, "threads/t13": {"project": "home", "milestone": "quotes", "title": "Compare three kitchen quotes", "url": "", "state": "you", "lastAt": 50, "outcome": "The second quote is the lowest, but it leaves out the electrical work.", "needs": "Read the comparison and choose one.", "questions": 0, "later": 0, "deciderly": "https://claude.ai/artifact/WKYyXQojhe3KfgvGRHK8sa"}, "threads/t14": {"project": "home", "milestone": "plan", "title": "Draw the kitchen plan", "url": "", "state": "you", "lastAt": 75, "outcome": "The first drawing is approved.", "needs": "Send the width of the wall next to the window.", "questions": 0, "later": 0, "deciderly": "https://claude.ai/artifact/WKYyXQojhe3KfgvGRHK8sa"}, "feeds/prs": {"items": [{"project": "shop", "milestone": "checkout", "repo": "sample/shop", "number": 118, "title": "New checkout page", "url": "", "lastAt": 2, "draft": false}, {"project": "shop", "milestone": "checkout", "repo": "sample/shop", "number": 121, "title": "Clear message when a payment fails", "url": "", "lastAt": 4, "draft": true}, {"project": "shop", "milestone": "speed", "repo": "sample/shop", "number": 117, "title": "Smaller product images", "url": "", "lastAt": 3, "draft": false}, {"project": "shop", "milestone": "speed", "repo": "sample/shop", "number": 98, "title": "Remove the old image slider", "url": "", "lastAt": 400, "draft": false}, {"project": "app", "milestone": "push", "repo": "sample/booking-app", "number": 44, "title": "Reminder one hour before a booking", "url": "", "lastAt": 2, "draft": false}, {"project": "app", "milestone": "login", "repo": "sample/booking-app", "number": 41, "title": "Sign in with Google", "url": "", "lastAt": 28, "draft": false}, {"project": "app", "milestone": "launch", "repo": "sample/booking-app", "number": 39, "title": "New app icon", "url": "", "lastAt": 220, "draft": true}, {"project": "news", "milestone": "archive", "repo": "sample/newsletter", "number": 12, "title": "Archive page", "url": "", "lastAt": 260, "draft": false}]}, "feeds/sessions": {"items": [{"title": "Try three logo ideas", "url": "", "state": "you", "lastAt": 500, "outcome": "Three ideas are ready. No answer yet."}, {"title": "Research payment providers", "url": "", "state": "ok", "lastAt": 900, "outcome": "The comparison is finished."}]}, "feeds/finished": {"items": []}, "meta/status": {"at": 0.3, "ok": true, "error": "", "refresh": "daily"}}</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const S={projects:null,threads:null,feeds:null,meta:null},open=new Set(),VIEWS=['projects','waiting','quiet','pulls'],DAY=864e5;
+const VER='1.2';// Demo: sample data in memory. Nothing is loaded or saved.
+const TIME=(k,v)=>k==='lastAt'||k==='at'?new Date(Date.now()-v*36e5).toISOString():v,DATA=JSON.parse($('demo').textContent,TIME);
+const DEMO={collection:c=>({onSnapshot:f=>setTimeout(()=>f({docs:Object.entries(DATA).filter(([k])=>k.startsWith(c+'/')).map(([k,d])=>({id:k.split('/')[1],data:()=>d}))}),5)})};
+let err='',shown=false;
+const link=(u,t)=>/^https:\/\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener" dir="auto">${esc(t)}</a>`:`<b dir="auto">${esc(t)}</b>`;
+const n=(c,w)=>`${c} ${w}${c===1?'':'s'}`;
+const mid=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const days=t=>Math.round((mid(Date.now())-mid(t))/DAY);
+const date=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const ago=t=>{if(!t||isNaN(new Date(t)))return'';const d=days(t);return d<=0?'today '+new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):d===1?'yesterday':d<7?d+' days ago':date(t)};
+const feed=k=>Object.entries(S.feeds||{}).flatMap(([id,d])=>id===k||id.startsWith(k+'-')?d.items||[]:[]);
+const view=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'projects'};
+const newest=(a,b)=>String(b.lastAt).localeCompare(String(a.lastAt));
+const waits=t=>t.state==='you'||t.questions>0;
+const ask=t=>[t.needs?`<span class="you">For you:</span> <span dir="auto">${esc(t.needs)}</span>`:'',t.questions?link(t.deciderly,`Answer ${n(t.questions,'question')} on Deciderly`):'',t.later?`${n(t.later,'question')} set for later.`:''].filter(Boolean).join('. ').replace(/\.<\/span>\. /g,'.</span> ');
+const row=(t,extra='')=>`<div class="r">${link(t.url,t.title)}<div>${t.outcome?`<p dir="auto">${esc(t.outcome)}</p>`:''}${ask(t)?`<p>${ask(t)}</p>`:''}</div><span>${extra}${esc(ago(t.lastAt))}</span></div>`;
+const prow=(x,repo)=>`<div class="r x">${link(x.url,`${x.number}. ${x.title}`)}<span>${repo===true?esc(x.repo.split('/')[1])+', ':''}${x.draft?'draft, ':''}updated ${esc(ago(x.lastAt))}</span></div>`;
+const has=(q,...a)=>!q||a.join(' ').toLowerCase().includes(q);
+const quiet=x=>x.state!=='done'&&days(x.lastAt)>=7;
+function data(){
+ const q=$('q').value.trim().toLowerCase(),fp=$('fp').value,fs=$('fs').value,on=x=>!fp||x.project===fp;
+ const all=Object.entries(S.projects||{}).map(([id,p])=>({id,...p})).sort((a,b)=>a.order-b.order),nm=Object.fromEntries(all.map(p=>[p.id,p.name]));
+ const live=Object.values(S.threads||{}).filter(on),prs=feed('prs').filter(on);
+ const D={q,fs,nm,every:all,P:all.filter(p=>!fp||p.id===fp),live,prs,threads:[...live,...feed('finished').filter(on)]};
+ D.wait=live.filter(t=>waits(t)&&has(q,t.title,t.outcome,t.needs,nm[t.project]));
+ D.old=[feed('sessions').filter(x=>on(x)&&quiet(x)&&has(q,x.title,x.outcome)),live.filter(x=>quiet(x)&&has(q,x.title,x.outcome,x.needs,nm[x.project])),prs.filter(x=>quiet(x)&&has(q,x.title,x.repo,x.number))].map(L=>L.sort((a,b)=>-newest(a,b)));
+ D.pull=prs.filter(x=>has(q,x.title,x.repo,x.number));
+ return D}
+function mile(p,m,D){
+ const T=D.threads.filter(t=>t.project===p.id&&t.milestone===m.id).sort((a,b)=>(a.state==='done')-(b.state==='done')||newest(a,b)),R=D.prs.filter(x=>x.project===p.id&&x.milestone===m.id);
+ let d=m.done,t=m.total,u=m.unit;if(!t&&T.length>1){d=T.filter(x=>x.state==='done').length;t=T.length;u='threads finished'}
+ const w=T.filter(waits).length,fin=!w&&!R.length&&(t?d>=t:T.length>0&&T.every(x=>x.state==='done')),st=D.fs;
+ if(st&&!(st==='you'?w:st==='pr'?R.length:st==='done'?fin:!fin))return'';
+ const deep=!has(D.q,p.name,m.name,m.next);
+ const t2=deep?T.filter(t=>has(D.q,t.title,t.outcome,t.needs)):T,r2=deep?R.filter(x=>has(D.q,x.title,x.number,x.repo)):R;
+ if(deep&&!t2.length&&!r2.length)return'';
+ const k=p.id+'/'+m.id,[a,...b]=String(u||'').split(':'),what=[T.length?n(T.length,'thread'):'',R.length?n(R.length,'pull request'):''].filter(Boolean).join(', ');
+ const pg=t?`<span class="pg"><span class="bar"><i style="width:${Math.min(100,100*d/t)}%"></i></span><span>${esc(`${d} of ${t} ${a}`)}</span></span>`:`<span class="pg no">${what}</span>`;
+ return`<details class="m" data-k="${esc(k)}"${open.has(k)||deep?' open':''}><summary><b dir="auto">${esc(m.name)}</b><span class="nx" dir="auto">${esc(m.next||'')}</span><span class="ask">${w?'<span class="you">Waits for you</span>':fin?'Finished':''}</span>${pg}</summary><div class="th">${b.length?`<p class="m2">Counted ${esc(a)}:${esc(b.join(':'))}.</p>`:''}${t2.map(x=>row(x,x.state==='done'?'finished, ':'')).join('')}${r2.map(x=>prow(x)).join('')}${!t2.length&&!r2.length?'<p class="m2">No threads yet.</p>':''}</div></details>`;
+}
+const sec=(h,t,L)=>L.length?`<section class="p"><div class="ph"><h2>${h}</h2>${t?`<p>${t}</p>`:''}</div><div class="list">${L.join('')}</div></section>`:'';
+const V={
+projects:D=>D.P.map(p=>{
+ const ms=(p.milestones||[]).map(m=>mile(p,m,D)).join('');if(!ms&&(D.fs||!has(D.q,p.name)))return'';
+ const T=D.live.filter(t=>t.project===p.id),w=T.filter(waits).length,X=D.prs.filter(x=>x.project===p.id),last=[...T,...X].sort(newest)[0];
+ const src={deciderly:'Shows only threads that asked you something on Deciderly.',prs:'Shows only pull requests. Its threads do not report here yet.'}[p.source]||'';
+ return`<article class="p" id="p-${esc(p.id)}"><div class="ph"><h2 dir="auto">${esc(p.name)}</h2>${w?`<p class="you">${n(w,'thread')+(w===1?' waits':' wait')} for you</p>`:''}${X.length?`<p>${n(X.length,'open pull request')}</p>`:''}${last?`<p>Last change ${esc(ago(last.lastAt))}</p>`:''}${src?`<p>${src}</p>`:''}${/^https:/.test(p.url||'')?`<p class="go">${link(p.url,'Open project')}</p>`:''}</div><div class="list">${ms||'<p class="m2" style="padding-inline:18px">No milestones yet.</p>'}</div></article>`}).join('')||none(),
+waiting:D=>D.P.map(p=>sec(esc(p.name),'',D.wait.filter(t=>t.project===p.id).sort(newest).map(t=>row(t)))).join('')||none('Nothing waits for you.'),
+quiet:D=>sec('Old sessions that are not finished','They had no activity for 7 days or more. Finish them or archive them in Claude.',D.old[0].map(t=>row(t)))+sec('Threads with no activity for 7 days','Continue them, or ask Claude to close them here.',D.old[1].map(t=>row(t)))+sec('Pull requests with no change for 7 days','The oldest is first.',D.old[2].map(x=>prow(x,true)))||none('Nothing is quiet. All open work moved in the last 7 days.'),
+pulls:D=>[...new Set(D.pull.map(x=>x.repo))].map(r=>{const R=D.pull.filter(x=>x.repo===r).sort(newest),d=R.filter(x=>x.draft).length;return sec(esc(r.split('/')[1]),`${n(R.length,'open pull request')}${d?`, ${d} of them ${d===1?'is a draft':'are drafts'}`:''}`,R.map(x=>prow(x)))}).join('')||none('No open pull requests.')};
+const active=()=>['q','fp',...(view()==='projects'?['fs']:[])].filter(i=>$(i).value.trim()).length;
+const none=t=>active()?'<p class="none">Nothing matches your filters.<button type="button" data-clear>Clear filters</button></p>':`<p class="none">${t||'No projects yet. Claude adds them.'}</p>`;
+function draw(){
+ const v=view();VIEWS.forEach(x=>{const a=$('n-'+x);x===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+ const ready=S.projects&&S.threads&&S.feeds&&S.meta,M=Object.entries(S.meta||{}).filter(([,x])=>x.at).sort((a,b)=>String(b[1].at).localeCompare(String(a[1].at))),at=M[0]?.[1].at,m=[];
+ if(err)m.push(err);
+ if(ready){const last=M[0]?.[1],late=at&&Date.now()-new Date(at)>(last.refresh==='daily'?26:72)*36e5;
+  for(const [id,x] of M)if(x.ok===false)m.push(`The last update${S.projects[id]?' of '+S.projects[id].name:''} failed: ${x.error||'no reason was recorded'}. The page shows older data.`);
+  if(late)m.push(`The data is from ${ago(at)}. ${last.refresh==='daily'?'The daily update did not run.':'Write "Update Mission Control" in Claude to refresh it.'}`)}
+ else if(err)$('fresh').textContent='';
+ $('msg').innerHTML=m.map(x=>`<p class="msg" role="alert">${esc(x)}</p>`).join('');
+ if(!ready)return;
+ const sel=$('fp').value,ops='<option value="">All projects</option>'+Object.entries(S.projects).sort((a,b)=>a[1].order-b[1].order).map(([id,p])=>`<option value="${esc(id)}">${esc(p.name)}</option>`).join('');
+ if($('fp').dataset.o!==ops){$('fp').innerHTML=ops;$('fp').dataset.o=ops;$('fp').value=S.projects[sel]?sel:''}
+ const D=data(),a=active(),tab=(i,t,c)=>$('n-'+i).innerHTML=`${t} <span>${c}</span>`;
+ const nw=D.wait.length,one=S.projects[$('fp').value]?.name;
+ $('title').textContent=v==='projects'?one||'All projects':v==='waiting'?(nw?`${n(nw,'thread')} for you`:'Nothing for you'):v==='quiet'?n(D.old.flat().length,'quiet item'):n(D.pull.length,'open pull request');
+ $('fresh').textContent=[v==='projects'?(nw?`${n(nw,'thread')} ${nw===1?'waits':'wait'} for you`:'Nothing waits for you'):v==='quiet'?'No change for 7 days or more':v!=='projects'&&one?one:'',at?`Updated ${ago(at)}`:''].filter(Boolean).join('. ');
+ tab('waiting','For you',nw);tab('pulls','Pull requests',D.pull.length);tab('quiet','Quiet',D.old.flat().length);
+ $('flt').hidden=!shown&&!a;$('fs').hidden=v!=='projects';$('fc').hidden=!a;$('fb').textContent=a?`Filter (${a})`:'Filter';$('fb').setAttribute('aria-expanded',!$('flt').hidden);
+ const f=document.activeElement?.closest?.('details')?.dataset.k;
+ $('main').innerHTML=V[v](D);
+ if(f)[...document.querySelectorAll('details')].find(x=>x.dataset.k===f)?.querySelector('summary').focus({preventScroll:true});
+}
+$('main').addEventListener('click',e=>{const s=e.target.closest('summary');if(!s||$('q').value.trim())return;const d=s.parentElement;d.open?open.delete(d.dataset.k):open.add(d.dataset.k)});
+for(const i of['q','fp','fs'])$(i).addEventListener('input',()=>{shown=true;draw()});
+const clear=()=>{for(const i of['q','fp','fs'])$(i).value='';shown=false;draw();$('fb').focus()};
+$('fc').addEventListener('click',clear);$('main').addEventListener('click',e=>{if(e.target.closest('[data-clear]'))clear()});
+$('fb').addEventListener('click',()=>{if($('flt').hidden){shown=true;draw();$('flt').hidden=false;$('q').focus()}else if(active())$('q').focus();else{shown=false;draw()}});
+$('ver').textContent='v'+VER;
+addEventListener('hashchange',()=>{draw();const h=location.hash.slice(1);VIEWS.includes(h)?scrollTo(0,0):$('p-'+h)?.scrollIntoView()});
+setInterval(()=>{if(!document.hidden&&S.meta&&!$('main').contains(document.activeElement))draw()},6e5);
+(async()=>{
+ const T=setTimeout(()=>{err='The data did not load. Reload the page. If it happens again, tell Claude.';draw()},15000);
+ const bad=e=>{clearTimeout(T);err='The data did not load ('+(e?.code||e?.message||'no access')+'). Reload the page. If it happens again, tell Claude.';draw()};
+ try{const db=DEMO;if(!db)return bad();let first=1;
+  for(const c of Object.keys(S))db.collection(c).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;S[c]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));if(Object.values(S).every(Boolean)){clearTimeout(T);err='';draw();if(first){first=0;const h=location.hash.slice(1);if(h&&!VIEWS.includes(h))$('p-'+h)?.scrollIntoView()}}},bad);
+ }catch(e){bad(e)}
+})();
+}
+</script><script>{const g=i=>document.getElementById(i);
+g('fbk').addEventListener('click',()=>{const h=g('fbp').hidden=!g('fbp').hidden;g('fbk').setAttribute('aria-expanded',!h);if(!h)g('f1').focus()});
+g('fbc').addEventListener('click',()=>{const t=`Mission Control feedback\nUnclear or missing: ${g('f1').value.trim()||'nothing'}\nRemove: ${g('f2').value.trim()||'nothing'}\nWould use it: ${g('f3').value||'no answer'}`,no=()=>g('fbs').textContent='The browser did not allow the copy. Please write your feedback in a reply.';
+try{navigator.clipboard.writeText(t).then(()=>g('fbs').textContent='Copied. Paste it in a GitHub issue or in a reply. Thank you!',no)}catch{no()}})}</script>
+</body></html>
