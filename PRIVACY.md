@@ -1,6 +1,6 @@
 # Privacy
 
-Last change: 28 December 2026
+Last change: 29 December 2026
 
 Mission Control is a set of instructions and one web page. The author runs no server and gets no data from you.
 
@@ -8,6 +8,7 @@ Mission Control is a set of instructions and one web page. The author runs no se
 
 - Your copy of the page is an artifact in your own Claude account. It starts private.
 - The database of that artifact holds the names of your projects, milestones, sessions and pull requests, their links, and one or two sentences on each.
+- It also holds the time of your last visit and the filters that you saved.
 
 ## Who gets data
 

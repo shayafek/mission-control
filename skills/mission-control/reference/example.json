@@ -3,11 +3,11 @@
     "name": "Online shop", "order": 1, "url": "https://github.com/example/shop", "source": "threads",
     "milestones": [
       { "id": "checkout", "name": "New checkout", "next": "Choose the text of the payment error.", "done": 6, "total": 9, "unit": "steps finished" },
-      { "id": "returns", "name": "Returns without email", "next": "Approve the plan." }
+      { "id": "returns", "name": "Returns without email", "next": "Approve the plan.", "proof": "https://github.com/example/shop/pull/90" }
     ]
   },
   "threads/shop-checkout": {
-    "project": "shop", "milestone": "checkout", "title": "Build the new checkout", "url": "", "state": "you",
+    "project": "shop", "milestone": "checkout", "title": "Build the new checkout", "url": "", "state": "you", "since": "2026-12-28T09:30:00Z",
     "lastAt": "2026-12-28T09:30:00Z", "outcome": "The checkout works in the test shop with card and Apple Pay.",
     "needs": "Choose the text of the payment error.", "questions": 0, "later": 0, "deciderly": ""
   },
