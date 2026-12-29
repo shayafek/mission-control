@@ -1,6 +1,6 @@
 # Data format of the page
 
-The page has a database with four collections. All times are ISO 8601 in UTC, from the clock. All links start with `https://`. Leave a text field empty if you have nothing to say.
+The page has a database with four collections that you write: `projects`, `threads`, `feeds` and `meta`. The page itself writes `user/me` (last visit and saved filters). Do not change that document. All times are ISO 8601 in UTC, from the clock. All links start with `https://`. Leave a text field empty if you have nothing to say.
 
 ## A project: projects/<id>
 
@@ -16,6 +16,7 @@ For a milestone:
 
 - next: the next step in ten words or fewer. Start with the verb. If it waits for the user, say what the user must do
 - done, total, unit: only for something that you can count, for example 6, 9, "steps finished". Do not invent a percentage. Without them, the page counts the finished sessions
+- proof: the https address of the result, for example the live page or the merged pull request. Leave it out if there is no result to open
 - unit can explain the count after a colon: "steps: design, build, test"
 
 ## A session: threads/<id>
@@ -25,10 +26,12 @@ For a milestone:
 - project, milestone: the ids from above
 - title: the title of the session
 - url: its claude.ai address. Leave it empty for a session that has none
-- state: `you` (it cannot continue without the user), `ok` (Claude works, or it waits for something else) or `done`
+- state: `you` (it cannot continue without the user), `bad` (it failed and cannot continue), `ok` (Claude works, or it waits for something else) or `done`
+- since: the time when the state became `you` or `bad`. Do not change it while the state is the same. Empty for other states. The page shows how long it waits. Without it, the page shows how long there was no change
 - lastAt: the time of the last real change
 - outcome: what is true now, in one sentence. Not what you did
-- needs: only for the state `you`. The one thing that the user must do
+- needs: only for the states `you` and `bad`. The one thing that the user must do. Start with the verb. This text is the first thing that the user reads on the page
+- proof: the https address of the result, or empty
 - questions: the number of open questions on Deciderly, or 0
 - later: the number of questions there that the user set for later, or 0
 - deciderly: the address of these questions, or empty
@@ -43,4 +46,4 @@ For a milestone:
 
 ## State of the update: meta/<project id>
 
-{at, ok, error, refresh}. refresh is `daily` if a scheduled task does the update, and `manual` if not. The page shows the newest time. It shows an alert if `ok` is false. It also shows one if a daily update is older than 26 hours, or a manual update is older than 3 days.
+{at, ok, error, refresh}. refresh is `daily` if a scheduled task does the update, and `manual` if not. The page shows this time beside the name of the project, and the newest time at the top. It shows an alert if `ok` is false. It also shows one if a daily update is older than 26 hours, or a manual update is older than 3 days.

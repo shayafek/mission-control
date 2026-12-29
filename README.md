@@ -8,11 +8,13 @@ When Claude works on more than one project, it is hard to see the big picture. M
 
 ## What you can do
 
+- **Start with what waits for you.** "For you" is at the top, with the longest wait first. Each line says what to do and opens the right session.
+- **See what changed.** "Since your last visit" lists what finished, failed or started to wait.
 - **See every project at once.** Each milestone is one row: the next step, how far it is, and if it waits for you.
 - **Open a milestone.** You see its Claude sessions and pull requests, with a link to each one.
-- **See only what waits for you.** The view "For you" lists each session that needs you, and what it needs.
 - **Find forgotten work.** The view "Quiet" lists work with no change for 7 days.
-- **Filter.** Search, or show one project, or only milestones that are finished, in progress or waiting for you.
+- **Filter.** Search, or show one project, or only milestones that are finished, in progress or waiting for you. Save a filter that you use often.
+- **Install it as a desktop app.** The menu bar shows how many items wait for you, and a notification tells you about a new one. This part is new and not tested on many computers.
 - **Keep work and personal apart.** Use one page for everything, or a separate page for each space.
 
 ## Install
@@ -55,7 +57,7 @@ Write these in a Claude session:
 ## Your data
 
 - The page is an artifact in your own Claude account. It is private until you share it.
-- This project has no server, and the author gets no data.
+- This project has no server, and the author gets no data. It is one page and a few text files, so you can read all of it. It has no scripts that run by themselves.
 - Updates use your own Claude usage.
 - The page loads two fonts from Google Fonts. It connects to nothing else outside Claude.
 
@@ -64,7 +66,7 @@ More in [PRIVACY.md](PRIVACY.md).
 ## Limits
 
 - This is an early version. The author started to use it in December 2026. The setup on a new account is not tested yet, so please tell us how it went.
-- You cannot change anything on the page itself. Tell Claude what to change.
+- You cannot change a project on the page itself. Tell Claude what to change.
 - Claude sees only the sessions and repositories that your app gives it access to.
 
 ## If something does not work
